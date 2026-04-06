@@ -10,12 +10,22 @@ using library_managemnet_system.src.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using DotNetEnv;
+
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
 // register dbContext
-builder.Services.AddDbContext<LibraryDbContext>(options =>
-options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<LibraryDbContext>(
+	options =>
+	options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection").Replace("${DB_PASSWORD}", Environment.GetEnvironmentVariable("DB_PASSWORD")))
+);
+
+builder.Services.AddCors(options => {
+	options.AddPolicy("AllowFrontend", 
+	policy => policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod());
+});
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IBookService, BookService>();
@@ -43,6 +53,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthentication();
 
 var app = builder.Build();
+
+app.UseCors("AllowFrontend");
 
 app.UseAuthentication(); 
 app.UseAuthorization();

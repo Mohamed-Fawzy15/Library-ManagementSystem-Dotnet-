@@ -1,9 +1,8 @@
-﻿using library_managemnet_system.src.Application.Books.DTOs;
+using library_managemnet_system.src.Application.Books.DTOs;
 using library_managemnet_system.src.Data;
 using library_managemnet_system.src.Domains;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 
 namespace library_managemnet_system.src.Application.Books
 {
